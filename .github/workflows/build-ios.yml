@@ -1,0 +1,52 @@
+name: Build Rytmix iOS (.ipa)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["ios", "main"]
+    paths:
+      - "ios/**"
+      - ".github/workflows/build-ios.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Logic tests (Swift core)
+        run: |
+          swiftc ios/Rytmix/Core/BeatMap.swift ios/Rytmix/Core/GameEngine.swift ios/Rytmix/Core/GameSettings.swift ios/tests/main.swift -o /tmp/rytmix_tests
+          /tmp/rytmix_tests
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Build .ipa (unsigned)
+        run: bash ios/build-ios.sh
+
+      - name: Upload .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rytmix-ios-ipa
+          path: ios/build/Rytmix-ios.ipa
+
+      - name: Publish .ipa to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="ios-v1.1"
+          IPA="ios/build/Rytmix-ios.ipa"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "$IPA" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Rytmix для iOS — 1.1 (нативная)" \
+              --notes "Нативная iOS-версия Rytmix на Swift (UIKit + Core Graphics + AVAudioPlayer), без WebView. Все 7 карт и треков из Android-версии. .ipa без подписи: AltStore / Sideloadly / Scarlet или подпись в Xcode."
+          fi
