@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Rytmix</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Меню / выбор песни -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-head">
+      <div class="logo">Rytmix</div>
+      <div class="tagline">ритм-игра в стиле osu!</div>
+    </div>
+    <div id="song-list" class="song-list"></div>
+    <div class="menu-foot">
+      <button id="btn-how" class="ghost">Как играть</button>
+      <button id="btn-cfg" class="ghost">Настройки</button>
+    </div>
+  </section>
+
+  <!-- Обучение -->
+  <section id="screen-tutorial" class="screen">
+    <div class="panel">
+      <h2>Как играть</h2>
+      <p>В ряд падают круги — каждый в своей дорожке.</p>
+      <p>К касанию круг приближается к линии‑мишени внизу экрана, а вокруг него сжимается кольцо.</p>
+      <p>Нажимай на круг <b>ровно в тот момент</b>, когда кольцо совпадает с границей круга.</p>
+      <p>Точнее попадание → выше оценка и комбо.</p>
+      <div class="judge-row">
+        <span class="j perfect">300</span>
+        <span class="j good">100</span>
+        <span class="j meh">50</span>
+        <span class="j miss">MISS</span>
+      </div>
+      <p>Длинные ноты: попади по началу и <b>держи палец</b> до конца.</p>
+      <button id="btn-tut-back" class="primary">Понятно</button>
+    </div>
+  </section>
+
+  <!-- Настройки -->
+  <section id="screen-settings" class="screen">
+    <div class="panel">
+      <h2>Настройки</h2>
+      <label class="row">
+        <span>Калибровка, мс</span>
+        <input id="cfg-offset" type="number" step="1" min="-200" max="200" value="0">
+      </label>
+      <p class="hint">Положительное — нажимать чуть раньше. Подстрой под своё устройство.</p>
+      <div class="row">
+        <span>Скорость кольца сближения</span>
+      </div>
+      <label class="row">
+        <span>Медленнее</span>
+        <input id="cfg-approach" type="range" min="450" max="1200" step="25" value="750">
+        <span>Быстрее</span>
+      </label>
+      <button id="btn-cfg-back" class="primary">Назад</button>
+    </div>
+  </section>
+
+  <!-- Игра -->
+  <section id="screen-game" class="screen">
+    <div id="hud">
+      <div id="hud-left">
+        <span id="hud-title"></span>
+        <span id="hud-num">0 / 0</span>
+      </div>
+      <div id="hud-right">
+        <span id="hud-score">0</span>
+        <span id="hud-combo">x0</span>
+      </div>
+    </div>
+    <canvas id="game-canvas"></canvas>
+    <div id="countdown"></div>
+    <button id="btn-pause" class="pause">II</button>
+  </section>
+
+  <!-- Результаты -->
+  <section id="screen-results" class="screen">
+    <div class="panel results">
+      <div id="res-rank" class="rank">S</div>
+      <div id="res-title" class="res-title"></div>
+      <div class="res-score">
+        <div class="big"><span id="res-score">0</span></div>
+        <div class="sub"><span id="res-acc">100.00%</span> · <span id="res-fc">FULL COMBO</span></div>
+      </div>
+      <div class="judges">
+        <div><span class="c perfect">300</span><b id="res-300">0</b></div>
+        <div><span class="c good">100</span><b id="res-100">0</b></div>
+        <div><span class="c meh">50</span><b id="res-50">0</b></div>
+        <div><span class="c miss">MISS</span><b id="res-0">0</b></div>
+      </div>
+      <div class="res-best">Лучший результат: <span id="res-best">—</span></div>
+      <button id="btn-retry" class="primary">Ещё раз</button>
+      <button id="btn-res-menu" class="ghost">К выбору песни</button>
+    </div>
+  </section>
+</div>
+<audio id="bgm" playsinline preload="auto"></audio>
+<script src="js/maps.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
