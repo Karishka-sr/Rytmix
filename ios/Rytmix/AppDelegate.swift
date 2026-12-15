@@ -12,8 +12,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         try? AVAudioSession.sharedInstance().setActive(true)
 
+        let navigation = UINavigationController(rootViewController: MenuViewController())
+        navigation.isNavigationBarHidden = true
+
         let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = GameViewController()
+        window.rootViewController = navigation
         window.makeKeyAndVisible()
         self.window = window
         return true

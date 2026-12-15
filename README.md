@@ -54,14 +54,14 @@
 
 ### iOS-версия (.ipa)
 
-В репозитории есть и iOS-версия Rytmix — тот же геймплей, те же карты и музыка. Сборка лежит в [релизе iOS](https://github.com/Karishka-sr/Rytmix/releases/tag/ios-v1.0): файл **`Rytmix-ios.ipa`**.
+В репозитории есть и iOS-версия Rytmix — тот же геймплей, те же карты и музыка. Это **нативная Swift-версия** (UIKit + Core Graphics + AVAudioPlayer, без WebView). Сборка лежит в [релизе iOS](https://github.com/Karishka-sr/Rytmix/releases/tag/ios-v1.1): файл **`Rytmix-ios.ipa`**.
 
 `.ipa` собран **без подписи** (без Apple Developer-сертификата), поэтому установить его можно одним из способов:
 
 1. **AltStore / Sideloadly / Scarlet** — закинь `.ipa` в программу, войди своим Apple ID, она сама переподпишет и установит на iPhone.
 2. **Xcode** — если у тебя есть Mac: подпиши проект из папки [`ios/`](ios/) своим Apple ID и запусти на телефон.
 
-Сборка iOS-версии автоматическая — через GitHub Actions (macOS). Исходники: папка [`ios/`](ios/) (Swift-обёртка + игровой движок на Canvas, карты `.nbg` и музыка `.m4a` из Android-версии).
+Сборка iOS-версии автоматическая — через GitHub Actions (macOS), вместе с прогоном тестов логики. Исходники: папка [`ios/`](ios/) (Swift: `Core/` — парсер карт и игровая логика, `UI/` — экраны на UIKit, `Resources/` — карты `.nbg` и музыка `.m4a` из Android-версии).
 
 ## Обновления
 
@@ -75,7 +75,8 @@
 
 | Версия | Дата | Что нового |
 |--------|------|-----------|
-| **iOS 1.0** | 15.12.2026 | Первая версия для iPhone: все 7 карт и песен, судейство 300/100/50/MISS, комбо, ранги, холд-ноты |
+| **iOS 1.1** | 15.12.2026 | Нативная Swift-версия (UIKit + Core Graphics, без WebView): все 7 карт и песен, судейство 300/100/50/MISS, комбо, ранги, холд-ноты, вибро-отклик |
+| iOS 1.0 | 15.12.2026 | Первая версия для iPhone (обёртка WebView) |
 | **1.7.1** (актуальная) | 06.12.2026 | Пересборка: правильная подпись v1+v2+v3, ставится на Android 7+ |
 | 1.7 | 01.11.2026 | Глитч-эффект; игра закончена |
 | 1.6 | 29.10.2026 | NeonBeat → Rytmix, новая иконка, шире поле, новые хитбоксы («50» за ранние нажатия) |
@@ -101,7 +102,7 @@
 - **Репозиторий игры**: [Karishka-sr/Rytmix](https://github.com/Karishka-sr/Rytmix)
 - **Сайт игры**: [Karishka-sr/rytmix-site](https://github.com/Karishka-sr/rytmix-site) · [GitHub Pages](https://karishka-sr.github.io/rytmix-site/)
 - **Релизы (APK)**: [скачать](https://github.com/Karishka-sr/Rytmix/releases)
-- **Релиз iOS (.ipa)**: [скачать](https://github.com/Karishka-sr/Rytmix/releases/tag/ios-v1.0)
+- **Релиз iOS (.ipa)**: [скачать](https://github.com/Karishka-sr/Rytmix/releases/tag/ios-v1.1)
 - **Telegram-канал**: [t.me/NeonBeatt](https://t.me/NeonBeatt) — новости
 - **Канал релизов**: [t.me/+TewiFaaENcYxYmQy](https://t.me/+TewiFaaENcYxYmQy)
 

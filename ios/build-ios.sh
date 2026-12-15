@@ -43,12 +43,6 @@ if [ ! -d "$APP_PATH" ]; then
   exit 1
 fi
 
-# Если www не попал в бандл как папка — докладываем вручную.
-if [ ! -d "$APP_PATH/www" ]; then
-  echo "==> Докладываю www в бандл"
-  cp -R "Rytmix/www" "$APP_PATH/www"
-fi
-
 echo "==> Упаковываю .ipa"
 EXPORT_DIR="$BUILD_DIR/ipa"
 rm -rf "$EXPORT_DIR"
