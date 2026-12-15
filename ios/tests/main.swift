@@ -7,6 +7,39 @@ func check(_ condition: Bool, _ message: String) {
     }
 }
 
+/// Идеальное автопрохождение карты: тап ровно в время ноты, холды держим до конца.
+func autoplay(_ map: BeatMap) -> GameEngine {
+    let engine = GameEngine(map: map)
+    var holds: [(id: Int, end: Double)] = []
+    var nextId = 1
+
+    for note in map.notes {
+        let t = Double(note.time)
+        _ = engine.update(now: t)
+        holds.removeAll { h in
+            if h.end <= t {
+                engine.release(touchId: h.id, now: h.end)
+                return true
+            }
+            return false
+        }
+        let id = nextId
+        nextId += 1
+        let res = engine.tap(lane: note.lane, touchId: id, now: t)
+        check(res != nil, "tap hit at \(t) in \(map.audioName)")
+        check(res?.judgment == .perfect, "perfect head at \(t) in \(map.audioName)")
+        if note.hold > 0 {
+            holds.append((id: id, end: t + Double(note.hold)))
+        }
+    }
+    for h in holds {
+        _ = engine.update(now: h.end)
+        engine.release(touchId: h.id, now: h.end)
+    }
+    _ = engine.update(now: 200000)
+    return engine
+}
+
 // 1. Парсинг всех карт
 let mapsDir = URL(fileURLWithPath: "ios/Rytmix/Resources/maps")
 let files = (try? FileManager.default.contentsOfDirectory(at: mapsDir, includingPropertiesForKeys: nil)) ?? []
@@ -46,21 +79,11 @@ check(windowsEngine.judgment(forError: 101) == .meh, "101 -> meh")
 check(windowsEngine.judgment(forError: 160) == .meh, "160 -> meh")
 check(windowsEngine.judgment(forError: 161) == .miss, "161 -> miss")
 
-// 3. Идеальное автопрохождение bs_01 (без холдов)
-let perfectEngine = GameEngine(map: bs01)
-check(bs01.notes.allSatisfy { $0.hold == 0 }, "bs_01 has no holds")
-var touchId = 1
-for note in bs01.notes {
-    let t = Double(note.time)
-    _ = perfectEngine.update(now: t)
-    let result = perfectEngine.tap(lane: note.lane, touchId: touchId, now: t)
-    check(result != nil, "tap hit note at \(t)")
-    check(result?.judgment == .perfect, "perfect at \(t)")
-    touchId += 1
-}
-_ = perfectEngine.update(now: 200000)
-check(perfectEngine.allDone, "all notes done")
+// 3. Идеальное автопрохождение bs_01 (с холдами)
+let perfectEngine = autoplay(bs01)
+check(perfectEngine.allDone, "bs_01 all notes done")
 check(perfectEngine.counts[.perfect] == 168, "168 perfect, got \(perfectEngine.counts[.perfect] ?? -1)")
+check(perfectEngine.counts[.miss] == 0, "0 miss")
 check(perfectEngine.rank == "SS", "rank SS, got \(perfectEngine.rank)")
 check(perfectEngine.accuracy == 100, "accuracy 100")
 check(perfectEngine.isFullCombo, "full combo")
@@ -103,40 +126,15 @@ breakEngine.release(touchId: 1, now: 1100)
 check(breakEngine.counts[.miss] == 1, "early release -> miss")
 check(breakEngine.combo == 0, "combo reset after broken hold")
 
-// 6. Идеальное прохождение всех карт с холдами
-for map in maps where map.notes.contains(where: { $0.hold > 0 }) {
-    let engine = GameEngine(map: map)
-    var holds: [(id: Int, end: Double)] = []
-    var nextId = 1
-    let notes = map.notes
-
-    for note in notes {
-        let t = Double(note.time)
-        _ = engine.update(now: t)
-        holds.removeAll { h in
-            if h.end <= t {
-                engine.release(touchId: h.id, now: h.end)
-                return true
-            }
-            return false
-        }
-        let id = nextId
-        nextId += 1
-        let res = engine.tap(lane: note.lane, touchId: id, now: t)
-        check(res != nil, "tap hit at \(t) in \(map.audioName)")
-        if note.hold > 0 {
-            holds.append((id: id, end: t + Double(note.hold)))
-        }
-    }
-    for h in holds {
-        _ = engine.update(now: h.end)
-        engine.release(touchId: h.id, now: h.end)
-    }
-    _ = engine.update(now: 200000)
+// 6. Идеальное прохождение каждой карты
+for map in maps {
+    let engine = autoplay(map)
     check(engine.allDone, "all done in \(map.audioName)")
+    check(engine.counts[.miss] == 0, "no miss in \(map.audioName)")
     check(engine.rank == "SS", "rank SS in \(map.audioName), got \(engine.rank)")
     check(engine.accuracy == 100, "accuracy 100 in \(map.audioName)")
     check(engine.isFullCombo, "full combo in \(map.audioName)")
+    check(engine.combo == map.notes.count, "combo = notes in \(map.audioName)")
 }
 
 print("ALL TESTS PASSED")
